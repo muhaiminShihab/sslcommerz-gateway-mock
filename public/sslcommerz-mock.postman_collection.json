@@ -1,0 +1,660 @@
+{
+  "info": {
+    "name": "SSLCommerz Gateway Mock",
+    "description": "Every API of the SSLCommerz mock, in the order of one payment. Run the whole collection, or change base_url to send the same requests to another server.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Create a payment session",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('tran_id', `POSTMAN-${Date.now()}`);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = pm.response.json();",
+              "pm.test('session is created', () => pm.expect(body.status, body.failedreason).to.eql('SUCCESS'));",
+              "pm.test('GatewayPageURL ends with the session key', () => pm.expect(body.GatewayPageURL).to.match(new RegExp(body.sessionkey + '$')));",
+              "pm.collectionVariables.set('sessionkey', body.sessionkey);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/gwprocess/v4/api.php",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "gwprocess",
+            "v4",
+            "api.php"
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "store_id",
+              "value": "{{store_id}}"
+            },
+            {
+              "key": "store_passwd",
+              "value": "{{store_passwd}}"
+            },
+            {
+              "key": "total_amount",
+              "value": "1150.00"
+            },
+            {
+              "key": "currency",
+              "value": "BDT"
+            },
+            {
+              "key": "tran_id",
+              "value": "{{tran_id}}"
+            },
+            {
+              "key": "success_url",
+              "value": "{{base_url}}/mock/receiver/success"
+            },
+            {
+              "key": "fail_url",
+              "value": "{{base_url}}/mock/receiver/fail"
+            },
+            {
+              "key": "cancel_url",
+              "value": "{{base_url}}/mock/receiver/cancel"
+            },
+            {
+              "key": "ipn_url",
+              "value": "{{base_url}}/mock/receiver/ipn"
+            },
+            {
+              "key": "cus_name",
+              "value": "Test Customer"
+            },
+            {
+              "key": "cus_email",
+              "value": "customer@example.com"
+            },
+            {
+              "key": "cus_add1",
+              "value": "Dhaka"
+            },
+            {
+              "key": "cus_city",
+              "value": "Dhaka"
+            },
+            {
+              "key": "cus_postcode",
+              "value": "1000"
+            },
+            {
+              "key": "cus_country",
+              "value": "Bangladesh"
+            },
+            {
+              "key": "cus_phone",
+              "value": "01711111111"
+            },
+            {
+              "key": "shipping_method",
+              "value": "NO"
+            },
+            {
+              "key": "num_of_item",
+              "value": "1"
+            },
+            {
+              "key": "product_name",
+              "value": "Computer"
+            },
+            {
+              "key": "product_category",
+              "value": "Electronic"
+            },
+            {
+              "key": "product_profile",
+              "value": "general"
+            },
+            {
+              "key": "emi_option",
+              "value": "0"
+            },
+            {
+              "key": "value_a",
+              "value": "from-postman"
+            }
+          ]
+        },
+        "description": "Open GatewayPageURL in a browser to pay by hand, or run the next request to pay without one."
+      }
+    },
+    {
+      "name": "2. Pay without a browser (mock only)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = pm.response.json();",
+              "pm.test('payment is VALID', () => pm.expect(body.fields.status).to.eql('VALID'));",
+              "pm.test('value_a comes back unchanged', () => pm.expect(body.fields.value_a).to.eql('from-postman'));",
+              "pm.collectionVariables.set('val_id', body.fields.val_id);",
+              "pm.collectionVariables.set('bank_tran_id', body.fields.bank_tran_id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/mock/session/{{sessionkey}}/complete",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "mock",
+            "session",
+            "{{sessionkey}}",
+            "complete"
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "outcome",
+              "value": "success"
+            },
+            {
+              "key": "method",
+              "value": "visa"
+            }
+          ]
+        },
+        "description": "This route does not exist on SSLCommerz. There, open GatewayPageURL and pay instead."
+      }
+    },
+    {
+      "name": "3. Validate the payment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = pm.response.json();",
+              "pm.test('payment is VALID', () => pm.expect(body.status).to.eql('VALID'));",
+              "pm.test('amount and order match', () => {",
+              "  pm.expect(body.currency_amount).to.eql('1150.00');",
+              "  pm.expect(body.tran_id).to.eql(pm.collectionVariables.get('tran_id'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/validator/api/validationserverAPI.php?val_id={{val_id}}&store_id={{store_id}}&store_passwd={{store_passwd}}&format=json",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "validator",
+            "api",
+            "validationserverAPI.php"
+          ],
+          "query": [
+            {
+              "key": "val_id",
+              "value": "{{val_id}}"
+            },
+            {
+              "key": "store_id",
+              "value": "{{store_id}}"
+            },
+            {
+              "key": "store_passwd",
+              "value": "{{store_passwd}}"
+            },
+            {
+              "key": "format",
+              "value": "json"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Validate it again",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('a repeated check says VALIDATED', () => pm.expect(pm.response.json().status).to.eql('VALIDATED'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/validator/api/validationserverAPI.php?val_id={{val_id}}&store_id={{store_id}}&store_passwd={{store_passwd}}&format=json",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "validator",
+            "api",
+            "validationserverAPI.php"
+          ],
+          "query": [
+            {
+              "key": "val_id",
+              "value": "{{val_id}}"
+            },
+            {
+              "key": "store_id",
+              "value": "{{store_id}}"
+            },
+            {
+              "key": "store_passwd",
+              "value": "{{store_passwd}}"
+            },
+            {
+              "key": "format",
+              "value": "json"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Find by tran_id",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = pm.response.json();",
+              "pm.test('one transaction is found', () => pm.expect(Number(body.no_of_trans_found)).to.eql(1));",
+              "pm.test('it has the same val_id', () => pm.expect(body.element[0].val_id).to.eql(pm.collectionVariables.get('val_id')));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/validator/api/merchantTransIDvalidationAPI.php?tran_id={{tran_id}}&store_id={{store_id}}&store_passwd={{store_passwd}}&format=json",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "validator",
+            "api",
+            "merchantTransIDvalidationAPI.php"
+          ],
+          "query": [
+            {
+              "key": "tran_id",
+              "value": "{{tran_id}}"
+            },
+            {
+              "key": "store_id",
+              "value": "{{store_id}}"
+            },
+            {
+              "key": "store_passwd",
+              "value": "{{store_passwd}}"
+            },
+            {
+              "key": "format",
+              "value": "json"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Find by sessionkey",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('the session is paid', () => pm.expect(['VALID', 'VALIDATED']).to.include(pm.response.json().status));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/validator/api/merchantTransIDvalidationAPI.php?sessionkey={{sessionkey}}&store_id={{store_id}}&store_passwd={{store_passwd}}&format=json",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "validator",
+            "api",
+            "merchantTransIDvalidationAPI.php"
+          ],
+          "query": [
+            {
+              "key": "sessionkey",
+              "value": "{{sessionkey}}"
+            },
+            {
+              "key": "store_id",
+              "value": "{{store_id}}"
+            },
+            {
+              "key": "store_passwd",
+              "value": "{{store_passwd}}"
+            },
+            {
+              "key": "format",
+              "value": "json"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "7. Refund a part",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = pm.response.json();",
+              "pm.test('the refund is started', () => pm.expect(body.status, body.errorReason).to.eql('success'));",
+              "pm.collectionVariables.set('refund_ref_id', body.refund_ref_id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/validator/api/merchantTransIDvalidationAPI.php?bank_tran_id={{bank_tran_id}}&refund_amount=100.00&refund_remarks=Out of stock&store_id={{store_id}}&store_passwd={{store_passwd}}&format=json",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "validator",
+            "api",
+            "merchantTransIDvalidationAPI.php"
+          ],
+          "query": [
+            {
+              "key": "bank_tran_id",
+              "value": "{{bank_tran_id}}"
+            },
+            {
+              "key": "refund_amount",
+              "value": "100.00"
+            },
+            {
+              "key": "refund_remarks",
+              "value": "Out of stock"
+            },
+            {
+              "key": "store_id",
+              "value": "{{store_id}}"
+            },
+            {
+              "key": "store_passwd",
+              "value": "{{store_passwd}}"
+            },
+            {
+              "key": "format",
+              "value": "json"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "8. Check the refund",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('the refund is processing or done', () => pm.expect(['processing', 'refunded']).to.include(pm.response.json().status));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/validator/api/merchantTransIDvalidationAPI.php?refund_ref_id={{refund_ref_id}}&store_id={{store_id}}&store_passwd={{store_passwd}}&format=json",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "validator",
+            "api",
+            "merchantTransIDvalidationAPI.php"
+          ],
+          "query": [
+            {
+              "key": "refund_ref_id",
+              "value": "{{refund_ref_id}}"
+            },
+            {
+              "key": "store_id",
+              "value": "{{store_id}}"
+            },
+            {
+              "key": "store_passwd",
+              "value": "{{store_passwd}}"
+            },
+            {
+              "key": "format",
+              "value": "json"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "9. Wrong store password",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = pm.response.json();",
+              "pm.test('the request is refused with HTTP 200', () => {",
+              "  pm.expect(pm.response.code).to.eql(200);",
+              "  pm.expect(body.status).to.eql('FAILED');",
+              "  pm.expect(body.failedreason).to.include('Store Credential Error');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/gwprocess/v4/api.php",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "gwprocess",
+            "v4",
+            "api.php"
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "store_id",
+              "value": "{{store_id}}"
+            },
+            {
+              "key": "store_passwd",
+              "value": "wrong-password"
+            },
+            {
+              "key": "total_amount",
+              "value": "1150.00"
+            },
+            {
+              "key": "currency",
+              "value": "BDT"
+            },
+            {
+              "key": "tran_id",
+              "value": "{{tran_id}}"
+            },
+            {
+              "key": "success_url",
+              "value": "{{base_url}}/mock/receiver/success"
+            },
+            {
+              "key": "fail_url",
+              "value": "{{base_url}}/mock/receiver/fail"
+            },
+            {
+              "key": "cancel_url",
+              "value": "{{base_url}}/mock/receiver/cancel"
+            },
+            {
+              "key": "ipn_url",
+              "value": "{{base_url}}/mock/receiver/ipn"
+            },
+            {
+              "key": "cus_name",
+              "value": "Test Customer"
+            },
+            {
+              "key": "cus_email",
+              "value": "customer@example.com"
+            },
+            {
+              "key": "cus_add1",
+              "value": "Dhaka"
+            },
+            {
+              "key": "cus_city",
+              "value": "Dhaka"
+            },
+            {
+              "key": "cus_postcode",
+              "value": "1000"
+            },
+            {
+              "key": "cus_country",
+              "value": "Bangladesh"
+            },
+            {
+              "key": "cus_phone",
+              "value": "01711111111"
+            },
+            {
+              "key": "shipping_method",
+              "value": "NO"
+            },
+            {
+              "key": "num_of_item",
+              "value": "1"
+            },
+            {
+              "key": "product_name",
+              "value": "Computer"
+            },
+            {
+              "key": "product_category",
+              "value": "Electronic"
+            },
+            {
+              "key": "product_profile",
+              "value": "general"
+            },
+            {
+              "key": "emi_option",
+              "value": "0"
+            },
+            {
+              "key": "value_a",
+              "value": "from-postman"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:4000"
+    },
+    {
+      "key": "store_id",
+      "value": "testbox"
+    },
+    {
+      "key": "store_passwd",
+      "value": "qwerty"
+    },
+    {
+      "key": "tran_id",
+      "value": ""
+    },
+    {
+      "key": "sessionkey",
+      "value": ""
+    },
+    {
+      "key": "val_id",
+      "value": ""
+    },
+    {
+      "key": "bank_tran_id",
+      "value": ""
+    },
+    {
+      "key": "refund_ref_id",
+      "value": ""
+    }
+  ]
+}
