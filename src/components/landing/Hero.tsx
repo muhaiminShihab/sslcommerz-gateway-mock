@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { CopyButton } from '@/components/docs/CodeBlock';
-import { LOCAL_URL, SANDBOX_URL } from '@/data/project';
+import { SANDBOX_URL } from '@/data/project';
 import { appUrl } from '@/utils/appBase';
 import { ROUTES } from '@/utils/routes';
 import { LinkButton } from './LinkButton';
@@ -8,7 +8,7 @@ import { LinkButton } from './LinkButton';
 const PATH = '/gwprocess/v4/api.php';
 
 /** The whole idea in two lines: the host changes, the path does not. */
-function BaseUrlChange() {
+function BaseUrlChange({ mockUrl }: { mockUrl: string }) {
   return (
     <figure className="mt-9 border-t border-white/25 pt-6 sm:mt-11">
       <figcaption className="text-white/90">
@@ -21,12 +21,12 @@ function BaseUrlChange() {
         </p>
         <p className="md:contents">
           <ins className="inline-block rounded-md bg-sandbox px-2 py-1 font-semibold text-ink no-underline md:col-start-1 md:self-center md:justify-self-end">
-            {LOCAL_URL}
+            {mockUrl}
           </ins>
           <span className="block font-semibold md:self-center">{PATH}</span>
         </p>
         <CopyButton
-          text={LOCAL_URL + PATH}
+          text={mockUrl + PATH}
           className="-ml-3 justify-self-start font-sans text-white hover:bg-white/12 focus-visible:outline-white md:col-start-3 md:row-start-2 md:ml-3 md:self-center"
         />
       </div>
@@ -34,7 +34,7 @@ function BaseUrlChange() {
   );
 }
 
-export function Hero() {
+export function Hero({ mockUrl }: { mockUrl: string }) {
   return (
     <section aria-labelledby="hero-heading" className="bg-brand text-white">
       <div className="mx-auto max-w-6xl px-4 pt-9 pb-52 sm:px-6 sm:pt-12">
@@ -61,7 +61,7 @@ export function Hero() {
             </div>
           </div>
         </div>
-        <BaseUrlChange />
+        <BaseUrlChange mockUrl={mockUrl} />
       </div>
     </section>
   );

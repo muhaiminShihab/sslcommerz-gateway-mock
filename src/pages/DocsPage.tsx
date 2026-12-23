@@ -1,6 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import { useEffect, useState, type ComponentType } from 'react';
-import { DocsProvider } from '@/components/docs/DocsContext';
+import { DocsProvider, useDocs } from '@/components/docs/DocsContext';
+import { Note, SectionLink } from '@/components/docs/parts';
 import { Differences, Headless, Popup } from '@/components/docs/sections/ExtraSections';
 import { QueryTransaction, Refunds, Validate } from '@/components/docs/sections/LookupSections';
 import { Ipn, ReturnUrls, Signature } from '@/components/docs/sections/ResultSections';
@@ -104,6 +105,20 @@ function SectionMenu({ current, onChoose }: { current: string; onChoose?: () => 
   ));
 }
 
+/** Shown when the pages are served without the server behind them. */
+function MissingApiNote() {
+  const { api, info } = useDocs();
+  if (api !== 'missing') return null;
+  return (
+    <div role="status" className="mt-4">
+      <Note>
+        The mock API is not running at this address, so the "Try it" forms below do not work here. The examples use{' '}
+        {info.baseUrl}, where the mock answers once you <SectionLink to="hosting">run it yourself</SectionLink>.
+      </Note>
+    </div>
+  );
+}
+
 export default function DocsPage() {
   const current = useCurrentSection();
   const [isMenuOpen, setMenuOpen] = useState(false);
@@ -131,6 +146,7 @@ export default function DocsPage() {
               A stand-in for the SSLCommerz v4 sandbox. Every "Try it" form on this page sends a real request to this
               server.
             </p>
+            <MissingApiNote />
 
             <details
               open={isMenuOpen}

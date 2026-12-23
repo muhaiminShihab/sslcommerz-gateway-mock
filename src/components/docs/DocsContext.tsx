@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useMockInfo, type ApiStatus } from '@/hooks/useMockInfo';
 import type { InspectedSession, MockInfo, StoreLogin } from '@/types';
-import { APP_BASE } from '@/utils/appBase';
-import { callMock, fetchMockInfo } from '@/utils/mockApi';
+import { callMock } from '@/utils/mockApi';
 
 export const LANGUAGES = [
   { id: 'laravel', label: 'Laravel' },
@@ -20,20 +20,12 @@ export type LastPayment = Partial<
 
 interface DocsContextValue {
   info: MockInfo;
+  api: ApiStatus;
   language: LanguageId;
   setLanguage: (language: LanguageId) => void;
   lastPayment: LastPayment;
   refreshLastPayment: () => void;
 }
-
-const FALLBACK_INFO: MockInfo = {
-  baseUrl: window.location.origin + APP_BASE,
-  isLocal: true,
-  demoStore: { id: 'testbox', password: 'qwerty' },
-  sessionTtlMinutes: 30,
-  refundSettleSeconds: 30,
-  ipnTimeoutSeconds: 10,
-};
 
 const DocsContext = createContext<DocsContextValue | null>(null);
 
@@ -50,16 +42,10 @@ export function useDocs(): DocsContextValue {
 }
 
 export function DocsProvider({ children }: { children: ReactNode }) {
-  const [loadedInfo, setInfo] = useState<MockInfo | null>(null);
+  const { info, api } = useMockInfo();
   const [language, setLanguage] = useState<LanguageId>('laravel');
   const [lastPayment, setLastPayment] = useState<LastPayment>({});
-  const info = loadedInfo ?? FALLBACK_INFO;
-  const demoStore = loadedInfo?.demoStore;
-
-  useEffect(() => {
-    // Without an answer the page still reads correctly with the default settings.
-    fetchMockInfo().then(setInfo, () => undefined);
-  }, []);
+  const demoStore = api === 'running' ? info.demoStore : null;
 
   const refreshLastPayment = useCallback(() => {
     if (!demoStore) return;
@@ -91,8 +77,8 @@ export function DocsProvider({ children }: { children: ReactNode }) {
   }, [refreshLastPayment]);
 
   const value = useMemo(
-    () => ({ info, language, setLanguage, lastPayment, refreshLastPayment }),
-    [info, language, lastPayment, refreshLastPayment],
+    () => ({ info, api, language, setLanguage, lastPayment, refreshLastPayment }),
+    [info, api, language, lastPayment, refreshLastPayment],
   );
   return <DocsContext value={value}>{children}</DocsContext>;
 }

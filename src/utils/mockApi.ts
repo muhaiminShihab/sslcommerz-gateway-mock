@@ -16,6 +16,10 @@ export async function callMock<T>(path: string, fields?: Record<string, string>)
     throw new MockApiError('The mock server is not answering. Check that it is still running.');
   }
   const body = (await response.json().catch(() => null)) as (T & { error?: string }) | null;
+  // The mock answers every unknown address with JSON, so this 404 came from a static host.
+  if (response.status === 404 && body === null) {
+    throw new MockApiError('Only the web pages are hosted here, not the mock API. Run the mock to use this page.');
+  }
   if (!response.ok || body === null) {
     throw new MockApiError(body?.error ?? `The mock server answered with status ${response.status}.`);
   }

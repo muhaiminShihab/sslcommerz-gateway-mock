@@ -58,7 +58,7 @@ Run the three commands above on any host that keeps a Node.js process running, a
 | `PUBLIC_URL` | Address customers use, for example `https://pay.example.com` or `https://example.com/sslcommerz` |
 | `STORES` | The only stores to accept, for example `shop1:password1,shop2:password2` |
 
-A serverless host does not fit, because sessions live in memory and in one file (`.data/sessions.json`). The other settings are listed under "Run it or host it" in `/docs`.
+A serverless host does not fit, because sessions live in memory and in one file (`.data/sessions.json`). On Vercel, `vercel.json` makes the pages and the demo shop work, but not the API: Vercel also answers every address that ends in `.php` with 403. The other settings are listed under "Run it or host it" in `/docs`.
 
 Never connect a live site to this mock. Anyone who opens its payment page can mark an order as paid.
 

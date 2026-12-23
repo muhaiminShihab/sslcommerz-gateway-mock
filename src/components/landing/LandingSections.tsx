@@ -171,7 +171,7 @@ const START_COMMANDS = [
   'npm start',
 ].join('\n');
 
-export function RunIt() {
+export function RunIt({ mockUrl }: { mockUrl: string }) {
   const [language, setLanguage] = useState<LanguageId>('laravel');
 
   return (
@@ -203,7 +203,7 @@ export function RunIt() {
         >
           <LanguageTabs
             label="Library"
-            samples={connectSamples(LOCAL_URL)}
+            samples={connectSamples(mockUrl)}
             language={language}
             setLanguage={setLanguage}
           />
@@ -226,7 +226,7 @@ export function RunIt() {
             </>
           }
         >
-          <CodeBlock title="Terminal" code={headlessSample(LOCAL_URL)} />
+          <CodeBlock title="Terminal" code={headlessSample(mockUrl)} />
         </RunStep>
       </ol>
       <p className="border-t border-control/50 pt-6 text-lg">

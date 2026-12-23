@@ -4,6 +4,7 @@ import { Hero } from '@/components/landing/Hero';
 import { InspectorBand, Limits, Methods, RunIt, TestCases } from '@/components/landing/LandingSections';
 import { PaymentTrace } from '@/components/landing/PaymentTrace';
 import { REPO_URL } from '@/data/project';
+import { useMockInfo } from '@/hooks/useMockInfo';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { appUrl } from '@/utils/appBase';
 import { cn } from '@/utils/cn';
@@ -88,6 +89,7 @@ function Footer() {
 /** Explains the mock to someone who has never seen it. */
 export default function LandingPage() {
   usePageTitle('Test SSLCommerz payments locally');
+  const { baseUrl } = useMockInfo().info;
 
   // The page loads after the browser has looked for the #section, so it is found again here.
   useEffect(() => {
@@ -98,7 +100,7 @@ export default function LandingPage() {
     <>
       <Header />
       <main>
-        <Hero />
+        <Hero mockUrl={baseUrl} />
         <section
           id="how-it-works"
           aria-labelledby="how-it-works-heading"
@@ -109,7 +111,7 @@ export default function LandingPage() {
         <TestCases />
         <InspectorBand />
         <Methods />
-        <RunIt />
+        <RunIt mockUrl={baseUrl} />
         <Limits />
       </main>
       <Footer />

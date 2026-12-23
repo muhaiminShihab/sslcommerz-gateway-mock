@@ -114,7 +114,8 @@ npm run dev        # for working on the mock itself, http://localhost:5173`}
       <p>
         To use it from a website on the internet, run the same commands on any host that keeps a Node.js process
         running, such as a VPS, Render or Railway, and set <Code>PUBLIC_URL</Code>. A serverless host does not fit:
-        payments are kept in memory and in one file on disk.
+        payments are kept in memory and in one file on disk. Vercel can show these pages, but not the API: it also
+        refuses every address that ends in <Code>.php</Code>.
       </p>
       <FieldTable
         caption="Environment settings"
